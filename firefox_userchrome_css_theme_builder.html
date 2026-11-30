@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firefox userChrome.css Theme Studio & Visualizer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .transition-colors-custom {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        #cssCodeInput:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
+
+    <!-- Header Toolbar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-gradient-to-tr from-orange-500 to-amber-400 rounded-lg shadow-lg text-slate-950 font-bold">
+                    <i class="fa-brands fa-firefox-browser text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                        Firefox Theme Studio
+                    </h1>
+                    <p class="text-xs text-slate-400">Bidirectional userChrome.css Parser & Visualizer</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button id="resetBtn" class="px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition">
+                    <i class="fa-solid fa-rotate-left mr-1.5"></i> Reset
+                </button>
+                <button id="copyCssBtn" class="px-4 py-1.5 text-xs font-semibold text-slate-950 bg-sky-400 hover:bg-sky-300 rounded-lg transition flex items-center shadow-md shadow-sky-500/20">
+                    <i class="fa-regular fa-copy mr-1.5"></i> Copy CSS
+                </button>
+                <button id="downloadCssBtn" class="px-4 py-1.5 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition flex items-center">
+                    <i class="fa-solid fa-download mr-1.5"></i> Export .css
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT COLUMN: Controls, Presets, Backgrounds (5 Cols) -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Preset Palettes -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center">
+                        <i class="fa-solid fa-palette text-sky-400 mr-2"></i> Preset Themes
+                    </h2>
+                    <span class="text-xs text-slate-500">Dark & Light</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="presetsContainer">
+                    <!-- Dynamic Presets injected via JS -->
+                </div>
+            </div>
+
+            <!-- Background Color Controls -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
+                <h2 class="text-sm font-semibold text-slate-200 flex items-center border-b border-slate-800 pb-3">
+                    <i class="fa-solid fa-sliders text-sky-400 mr-2"></i> Area Background Colors
+                </h2>
+
+                <!-- Control: Top Half Color -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="topColorHex" class="text-xs font-medium text-slate-300">
+                            1. Top Half / Tab Bar Background
+                        </label>
+                        <span class="text-[10px] text-slate-500 font-mono">#navigator-toolbox</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="color" id="topColor" class="w-10 h-10 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-slate-500 font-mono">#</span>
+                            <input type="text" id="topColorHex" maxlength="6" class="w-full pl-7 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auto calculate button -->
+                <div class="pt-1">
+                    <button id="autoDarkenBtn" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-750 border border-slate-700 hover:border-slate-600 rounded-lg text-xs font-medium text-slate-300 transition flex items-center justify-center space-x-2 shadow-sm">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                        <span>Auto-calculate Unselected Tab BG</span>
+                    </button>
+                </div>
+
+                <!-- Control: Unselected Tab Color -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="unselectedColorHex" class="text-xs font-medium text-slate-300">
+                            2. Unselected Tab Background
+                        </label>
+                        <span class="text-[10px] text-slate-500 font-mono">.tab-background</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="color" id="unselectedColor" class="w-10 h-10 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-slate-500 font-mono">#</span>
+                            <input type="text" id="unselectedColorHex" maxlength="6" class="w-full pl-7 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control: Bottom Half Color -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="bottomColorHex" class="text-xs font-medium text-slate-300">
+                            3. Bottom Half & Active Tab
+                        </label>
+                        <span class="text-[10px] text-slate-500 font-mono">#nav-bar, active tab</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="color" id="bottomColor" class="w-10 h-10 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-slate-500 font-mono">#</span>
+                            <input type="text" id="bottomColorHex" maxlength="6" class="w-full pl-7 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Tab Border Color -->
+                <div class="space-y-2 border-t border-slate-800 pt-4">
+                    <div class="flex justify-between items-center">
+                        <label for="borderColorHex" class="text-xs font-medium text-slate-300">
+                            Active Tab Border Color
+                        </label>
+                        <span class="text-[10px] text-slate-500 font-mono">border-color</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="color" id="borderColor" class="w-10 h-10 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-slate-500 font-mono">#</span>
+                            <input type="text" id="borderColorHex" maxlength="6" class="w-full pl-7 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <div class="flex justify-between text-xs text-slate-400 mb-1">
+                            <span>Border Opacity</span>
+                            <span id="borderOpacityVal" class="font-mono">0.4</span>
+                        </div>
+                        <input type="range" id="borderOpacity" min="0" max="1" step="0.05" value="0.4" class="w-full accent-sky-400 bg-slate-950 rounded-lg cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Text & Element Color Controls -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center">
+                        <i class="fa-solid fa-font text-emerald-400 mr-2"></i> Text & UI Element Colors
+                    </h2>
+                    <button id="autoContrastTextBtn" class="text-[11px] font-medium text-sky-400 hover:text-sky-300 flex items-center space-x-1">
+                        <i class="fa-solid fa-adjust text-xs"></i>
+                        <span>Auto-Contrast</span>
+                    </button>
+                </div>
+
+                <!-- Active Tab Text Color -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="activeTextColorHex" class="text-xs font-medium text-slate-300">
+                            Active Tab Text Color
+                        </label>
+                        <span class="text-[10px] text-slate-500 font-mono">.tabbrowser-tab[selected]</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="color" id="activeTextColor" class="w-10 h-10 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-slate-500 font-mono">#</span>
+                            <input type="text" id="activeTextColorHex" maxlength="6" class="w-full pl-7 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unselected Tab Text Color -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="unselectedTextColorHex" class="text-xs font-medium text-slate-300">
+                            Unselected Tab Text Color
+                        </label>
+                        <span class="text-[10px] text-slate-500 font-mono">.tabbrowser-tab</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="color" id="unselectedTextColor" class="w-10 h-10 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-slate-500 font-mono">#</span>
+                            <input type="text" id="unselectedTextColorHex" maxlength="6" class="w-full pl-7 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Address Bar Text Color -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="urlbarTextColorHex" class="text-xs font-medium text-slate-300">
+                            Address Bar Text Color
+                        </label>
+                        <span class="text-[10px] text-slate-500 font-mono">#urlbar-input</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="color" id="urlbarTextColor" class="w-10 h-10 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-slate-500 font-mono">#</span>
+                            <input type="text" id="urlbarTextColorHex" maxlength="6" class="w-full pl-7 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bookmarks Text Color -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="bookmarksTextColorHex" class="text-xs font-medium text-slate-300">
+                            Bookmarks Bar Text Color
+                        </label>
+                        <span class="text-[10px] text-slate-500 font-mono">#PersonalToolbar</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="color" id="bookmarksTextColor" class="w-10 h-10 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-slate-500 font-mono">#</span>
+                            <input type="text" id="bookmarksTextColorHex" maxlength="6" class="w-full pl-7 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Icons & Close Button Accent Color -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="iconColorHex" class="text-xs font-medium text-slate-300">
+                            Icons & Tab Close Buttons
+                        </label>
+                        <span class="text-[10px] text-slate-500 font-mono">.tab-close-button, toolbarbutton</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="color" id="iconColor" class="w-10 h-10 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-slate-500 font-mono">#</span>
+                            <input type="text" id="iconColorHex" maxlength="6" class="w-full pl-7 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Background Image Controls -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
+                <h2 class="text-sm font-semibold text-slate-200 flex items-center border-b border-slate-800 pb-3">
+                    <i class="fa-regular fa-image text-amber-400 mr-2"></i> Background Images
+                </h2>
+
+                <!-- Target Element Selector -->
+                <div class="space-y-1.5">
+                    <label for="bgTargetSelect" class="text-xs font-medium text-slate-300">Target Area</label>
+                    <select id="bgTargetSelect" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 font-medium focus:outline-none focus:border-sky-500">
+                        <option value="top">Top Half (#navigator-toolbox)</option>
+                        <option value="bottom">Bottom Half (#nav-bar, #PersonalToolbar)</option>
+                        <option value="unselected">Unselected Tabs (.tab-background)</option>
+                        <option value="active">Active Tab (.tabbrowser-tab[selected])</option>
+                    </select>
+                </div>
+
+                <!-- URL Input -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <label for="bgUrlInput" class="text-xs font-medium text-slate-300">Image URL or Gradient</label>
+                        <button id="clearBgBtn" class="text-[10px] text-rose-400 hover:text-rose-300 hidden">Clear Image</button>
+                    </div>
+                    <input type="text" id="bgUrlInput" placeholder="https://example.com/wallpaper.jpg or linear-gradient(...)" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-sky-500">
+                </div>
+
+                <!-- Background Property Controls -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <div>
+                        <label for="bgSizeSelect" class="text-[11px] font-medium text-slate-400 block mb-1">Size</label>
+                        <select id="bgSizeSelect" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+                            <option value="cover">cover</option>
+                            <option value="contain">contain</option>
+                            <option value="auto">auto</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="bgPosSelect" class="text-[11px] font-medium text-slate-400 block mb-1">Position</label>
+                        <select id="bgPosSelect" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+                            <option value="center">center</option>
+                            <option value="top">top</option>
+                            <option value="bottom">bottom</option>
+                            <option value="left">left</option>
+                            <option value="right">right</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="bgRepeatSelect" class="text-[11px] font-medium text-slate-400 block mb-1">Repeat</label>
+                        <select id="bgRepeatSelect" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+                            <option value="no-repeat">no-repeat</option>
+                            <option value="repeat">repeat</option>
+                            <option value="repeat-x">repeat-x</option>
+                            <option value="repeat-y">repeat-y</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sample Image Quick Fillers -->
+                <div class="pt-2 border-t border-slate-800">
+                    <span class="text-[11px] font-medium text-slate-400 block mb-2">Quick Sample Backgrounds:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button class="sampleBgBtn text-[10px] px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-slate-300" data-bg="linear-gradient(135deg, #2b1055, #7597de)">Nebula Gradient</button>
+                        <button class="sampleBgBtn text-[10px] px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-slate-300" data-bg="linear-gradient(45deg, #e0eafc, #cfdef3)">Soft Light Gradient</button>
+                        <button class="sampleBgBtn text-[10px] px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-slate-300" data-bg="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80">Abstract Art</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Visualizer & Editable Code Editor (7 Cols) -->
+        <div class="lg:col-span-7 space-y-6 flex flex-col">
+            
+            <!-- Live Preview Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-2xl flex flex-col">
+                <div class="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-regular fa-eye text-sky-400 text-xs"></i>
+                        <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Live Firefox UI Visualizer</span>
+                    </div>
+                    <span class="text-[11px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">Firefox Preview</span>
+                </div>
+
+                <!-- SIMULATED FIREFOX WINDOW -->
+                <div class="p-4 bg-slate-950/50 flex-1 flex flex-col items-center justify-center min-h-[280px]">
+                    <div class="w-full rounded-lg overflow-hidden border border-slate-800/80 shadow-2xl transition-all duration-300">
+                        
+                        <!-- TOP HALF: Navigator Toolbox / Tab Strip -->
+                        <div id="previewTopBar" class="pt-2 px-2 transition-colors-custom bg-cover bg-center bg-no-repeat" style="background-color: #232b26;">
+                            
+                            <!-- Window Controls & Tabs Toolbar -->
+                            <div class="flex items-end justify-between space-x-2">
+                                <!-- Tabs List -->
+                                <div class="flex items-end flex-1 space-x-0 overflow-x-auto min-h-[36px]">
+                                    
+                                    <!-- Tab 1 (Active) -->
+                                    <div class="group relative flex items-center h-[34px] min-w-[140px] max-w-[200px] flex-1 px-2 py-1 cursor-pointer">
+                                        <div id="previewActiveTab" class="absolute inset-0 transition-colors-custom bg-cover bg-center bg-no-repeat" style="background-color: #1f0101; border-radius: 7px 7px 7px 7px; margin: 0 3px; border: 1px solid rgba(128, 128, 128, 0.4);"></div>
+                                        <div class="relative z-10 flex items-center justify-between w-full px-1">
+                                            <div class="flex items-center space-x-2 truncate">
+                                                <i class="fa-brands fa-firefox-browser text-orange-400 text-xs flex-shrink-0"></i>
+                                                <span id="previewActiveTabText" class="text-xs font-medium truncate" style="color: #ffffff;">New Tab</span>
+                                            </div>
+                                            <i id="previewCloseBtn1" class="fa-solid fa-xmark text-[10px] hover:opacity-100 ml-1 transition-colors" style="color: #94a3b8;"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tab 2 (Unselected) -->
+                                    <div class="group relative flex items-center h-[34px] min-w-[140px] max-w-[200px] flex-1 px-2 py-1 cursor-pointer">
+                                        <div id="previewUnselectedTab1" class="absolute inset-0 transition-colors-custom bg-cover bg-center bg-no-repeat" style="background-color: #171d1a; border-radius: 7px 7px 7px 7px; margin: 0 3px;"></div>
+                                        <div class="relative z-10 flex items-center justify-between w-full px-1">
+                                            <div class="flex items-center space-x-2 truncate">
+                                                <i class="fa-solid fa-code text-sky-400 text-xs flex-shrink-0"></i>
+                                                <span class="previewUnselectedTabText text-xs truncate" style="color: #94a3b8;">userChrome.css</span>
+                                            </div>
+                                            <i id="previewCloseBtn2" class="fa-solid fa-xmark text-[10px] opacity-0 group-hover:opacity-100 ml-1 transition-colors" style="color: #94a3b8;"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tab 3 (Unselected) -->
+                                    <div class="group relative flex items-center h-[34px] min-w-[120px] max-w-[180px] flex-1 px-2 py-1 cursor-pointer hidden sm:flex">
+                                        <div id="previewUnselectedTab2" class="absolute inset-0 transition-colors-custom bg-cover bg-center bg-no-repeat" style="background-color: #171d1a; border-radius: 7px 7px 7px 7px; margin: 0 3px;"></div>
+                                        <div class="relative z-10 flex items-center justify-between w-full px-1">
+                                            <div class="flex items-center space-x-2 truncate">
+                                                <i class="fa-solid fa-globe text-emerald-400 text-xs flex-shrink-0"></i>
+                                                <span class="previewUnselectedTabText text-xs truncate" style="color: #94a3b8;">Firefox Reddit</span>
+                                            </div>
+                                            <i id="previewCloseBtn3" class="fa-solid fa-xmark text-[10px] opacity-0 group-hover:opacity-100 ml-1 transition-colors" style="color: #94a3b8;"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- New Tab Button -->
+                                    <div class="h-[30px] w-[30px] flex items-center justify-center rounded-md hover:bg-black/10 mb-0.5 ml-1 flex-shrink-0 cursor-pointer">
+                                        <i id="previewNewTabIcon" class="fa-solid fa-plus text-xs" style="color: #94a3b8;"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Window Controls -->
+                                <div class="flex items-center space-x-2 px-2 pb-2 text-slate-400">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BOTTOM HALF: Navigation Bar & Bookmarks Bar -->
+                        <div id="previewNavBar" class="px-3 py-1.5 space-y-1.5 transition-colors-custom border-t border-black/10 bg-cover bg-center bg-no-repeat" style="background-color: #1f0101;">
+                            
+                            <!-- Address Bar Row -->
+                            <div class="flex items-center space-x-2">
+                                <div class="flex items-center space-x-1">
+                                    <div class="p-1.5 rounded hover:bg-white/10 cursor-pointer text-xs"><i class="previewNavIcon fa-solid fa-arrow-left" style="color: #94a3b8;"></i></div>
+                                    <div class="p-1.5 rounded hover:bg-white/10 cursor-pointer text-xs"><i class="previewNavIcon fa-solid fa-arrow-right" style="color: #94a3b8;"></i></div>
+                                    <div class="p-1.5 rounded hover:bg-white/10 cursor-pointer text-xs"><i class="previewNavIcon fa-solid fa-rotate-right" style="color: #94a3b8;"></i></div>
+                                </div>
+
+                                <!-- URL Bar -->
+                                <div id="previewUrlBar" class="flex-1 flex items-center px-3 py-1 bg-black/20 border border-white/10 rounded-[3px] text-xs space-x-2">
+                                    <i class="fa-solid fa-lock text-[10px] text-emerald-400"></i>
+                                    <span id="previewUrlBarText" class="font-mono text-[11px] truncate" style="color: #e2e8f0;">about:config</span>
+                                </div>
+
+                                <div class="flex items-center space-x-1">
+                                    <div class="p-1.5 rounded hover:bg-white/10 cursor-pointer text-xs"><i class="previewNavIcon fa-solid fa-puzzle-piece" style="color: #94a3b8;"></i></div>
+                                    <div class="p-1.5 rounded hover:bg-white/10 cursor-pointer text-xs"><i class="previewNavIcon fa-solid fa-bars" style="color: #94a3b8;"></i></div>
+                                </div>
+                            </div>
+
+                            <!-- Bookmarks Bar -->
+                            <div id="previewBookmarksBar" class="flex items-center space-x-3 text-[11px] pt-0.5 px-1 pb-1" style="color: #cbd5e1;">
+                                <div class="flex items-center space-x-1.5 hover:opacity-80 cursor-pointer">
+                                    <i class="fa-solid fa-folder text-amber-400 text-xs"></i>
+                                    <span class="previewBookmarkText">Dev Links</span>
+                                </div>
+                                <div class="flex items-center space-x-1.5 hover:opacity-80 cursor-pointer">
+                                    <i class="fa-solid fa-bookmark text-sky-400 text-xs"></i>
+                                    <span class="previewBookmarkText">GitHub</span>
+                                </div>
+                                <div class="flex items-center space-x-1.5 hover:opacity-80 cursor-pointer">
+                                    <i class="fa-solid fa-bookmark text-rose-400 text-xs"></i>
+                                    <span class="previewBookmarkText">Reddit r/FirefoxCSS</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Web View Area -->
+                        <div class="bg-slate-950 p-6 flex flex-col items-center justify-center border-t border-black/40 text-center min-h-[120px]">
+                            <p class="text-xs font-semibold text-slate-400">Web Viewport</p>
+                            <p class="text-[11px] text-slate-600 mt-1">Text and background colors adjust automatically or via controls for high contrast in light & dark modes!</p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editable CSS Code Editor Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl flex-1 flex flex-col">
+                <div class="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-pen-to-square text-sky-400 text-xs"></i>
+                        <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Editable userChrome.css</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span id="parseStatus" class="text-[10px] text-emerald-400 font-mono flex items-center">
+                            <i class="fa-solid fa-circle-check mr-1"></i> Live Sync Active
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="relative flex-1 bg-slate-950 p-3 font-mono text-xs flex flex-col">
+                    <textarea id="cssCodeInput" spellcheck="false" class="w-full flex-1 min-h-[320px] bg-slate-950 text-slate-200 font-mono text-xs p-3 leading-relaxed border border-slate-800 rounded-lg focus:border-sky-500 focus:ring-0 transition-all resize-y" placeholder="Paste your userChrome.css code here to parse and preview live..."></textarea>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-sky-500 text-slate-950 font-semibold px-4 py-2.5 rounded-lg shadow-2xl flex items-center space-x-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50">
+        <i class="fa-solid fa-circle-check text-slate-950"></i>
+        <span id="toastMsg" class="text-xs">CSS copied to clipboard!</span>
+    </div>
+
+    <script>
+        // State management with text & element color attributes
+        const state = {
+            topColor: '#232b26',
+            bottomColor: '#1f0101',
+            unselectedColor: '#171d1a',
+            borderColor: '#808080',
+            borderOpacity: 0.4,
+            
+            // Text & UI Element Colors
+            activeTextColor: '#ffffff',
+            unselectedTextColor: '#94a3b8',
+            urlbarTextColor: '#e2e8f0',
+            bookmarksTextColor: '#cbd5e1',
+            iconColor: '#94a3b8',
+
+            bgImages: {
+                top: { url: '', size: 'cover', position: 'center', repeat: 'no-repeat' },
+                bottom: { url: '', size: 'cover', position: 'center', repeat: 'no-repeat' },
+                unselected: { url: '', size: 'cover', position: 'center', repeat: 'no-repeat' },
+                active: { url: '', size: 'cover', position: 'center', repeat: 'no-repeat' }
+            }
+        };
+
+        // Flag to prevent recursive feedback loops during bidirectional updates
+        let isUpdatingFromTextarea = false;
+
+        // Expanded Presets including Light Mode themes
+        const presets = [
+            {
+                name: 'Dark Classic',
+                top: '#232b26',
+                bottom: '#1f0101',
+                unselected: '#171d1a',
+                border: '#808080',
+                opacity: 0.4,
+                activeText: '#ffffff',
+                unselectedText: '#94a3b8',
+                urlbarText: '#f1f5f9',
+                bookmarksText: '#cbd5e1',
+                icon: '#94a3b8'
+            },
+            {
+                name: 'Light Clean',
+                top: '#e2e8f0',
+                bottom: '#ffffff',
+                unselected: '#cbd5e1',
+                border: '#cbd5e1',
+                opacity: 0.6,
+                activeText: '#0f172a',
+                unselectedText: '#475569',
+                urlbarText: '#0f172a',
+                bookmarksText: '#1e293b',
+                icon: '#475569'
+            },
+            {
+                name: 'Light Pastel',
+                top: '#f3e8ff',
+                bottom: '#ffffff',
+                unselected: '#e9d5ff',
+                border: '#d8b4fe',
+                opacity: 0.5,
+                activeText: '#581c87',
+                unselectedText: '#7e22ce',
+                urlbarText: '#3b0764',
+                bookmarksText: '#6b21a8',
+                icon: '#7e22ce'
+            },
+            {
+                name: 'Paper Minimal',
+                top: '#f5f5f4',
+                bottom: '#fafaf9',
+                unselected: '#e7e5e4',
+                border: '#d6d3d1',
+                opacity: 0.5,
+                activeText: '#1c1917',
+                unselectedText: '#57534e',
+                urlbarText: '#1c1917',
+                bookmarksText: '#292524',
+                icon: '#57534e'
+            },
+            {
+                name: 'Tokyo Night',
+                top: '#1a1b26',
+                bottom: '#16161e',
+                unselected: '#12131a',
+                border: '#7aa2f7',
+                opacity: 0.5,
+                activeText: '#c0caf5',
+                unselectedText: '#565f89',
+                urlbarText: '#c0caf5',
+                bookmarksText: '#a9b1d6',
+                icon: '#7aa2f7'
+            },
+            {
+                name: 'Catppuccin Light',
+                top: '#e6e9ef',
+                bottom: '#eff1f5',
+                unselected: '#dce0e8',
+                border: '#8839ef',
+                opacity: 0.4,
+                activeText: '#4c4f69',
+                unselectedText: '#6c6f85',
+                urlbarText: '#4c4f69',
+                bookmarksText: '#5c5f77',
+                icon: '#8839ef'
+            }
+        ];
+
+        // Flexible Color & Format Helpers
+        function parseCssColorToHex(colorStr) {
+            if (!colorStr) return null;
+            colorStr = colorStr.trim().toLowerCase();
+
+            // Check Hex Format (#fff or #ffffff)
+            if (colorStr.startsWith('#')) {
+                let hex = colorStr.replace('#', '');
+                if (hex.length === 3) {
+                    hex = hex.split('').map(x => x + x).join('');
+                }
+                if (hex.length === 6) {
+                    return `#${hex}`;
+                }
+            }
+
+            // Check RGB / RGBA
+            const rgbaMatch = colorStr.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+            if (rgbaMatch) {
+                const r = parseInt(rgbaMatch[1]);
+                const g = parseInt(rgbaMatch[2]);
+                const b = parseInt(rgbaMatch[3]);
+                const toHex = (n) => n.toString(16).padStart(2, '0');
+                return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+            }
+
+            // Standard HTML named fallback via temporary Canvas
+            try {
+                const ctx = document.createElement('canvas').getContext('2d');
+                ctx.fillStyle = colorStr;
+                return ctx.fillStyle;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function hexToRgba(hex, opacity) {
+            let c = hex.replace('#', '');
+            if (c.length === 3) c = c.split('').map(x => x + x).join('');
+            const r = parseInt(c.substring(0, 2), 16) || 0;
+            const g = parseInt(c.substring(2, 4), 16) || 0;
+            const b = parseInt(c.substring(4, 6), 16) || 0;
+            return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+        }
+
+        function darkenHex(hex, percent = 35) {
+            let c = hex.replace('#', '');
+            if (c.length === 3) c = c.split('').map(x => x + x).join('');
+            let r = parseInt(c.substring(0, 2), 16) || 0;
+            let g = parseInt(c.substring(2, 4), 16) || 0;
+            let b = parseInt(c.substring(4, 6), 16) || 0;
+
+            r = Math.max(0, Math.floor(r * (1 - percent / 100)));
+            g = Math.max(0, Math.floor(g * (1 - percent / 100)));
+            b = Math.max(0, Math.floor(b * (1 - percent / 100)));
+
+            const toHex = (n) => n.toString(16).padStart(2, '0');
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        }
+
+        function getContravariatingTextColor(hexBg) {
+            let c = hexBg.replace('#', '');
+            if (c.length === 3) c = c.split('').map(x => x + x).join('');
+            const r = parseInt(c.substring(0, 2), 16) || 0;
+            const g = parseInt(c.substring(2, 4), 16) || 0;
+            const b = parseInt(c.substring(4, 6), 16) || 0;
+            const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+            return (yiq >= 128) ? '#0f172a' : '#ffffff';
+        }
+
+        function parseRgbaToHexAndOpacity(rgbaStr) {
+            if (!rgbaStr) return null;
+            const match = rgbaStr.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d\.]+)\s*)?\)/i);
+            if (match) {
+                const r = parseInt(match[1]);
+                const g = parseInt(match[2]);
+                const b = parseInt(match[3]);
+                const a = match[4] !== undefined ? parseFloat(match[4]) : 1;
+                const toHex = (n) => n.toString(16).padStart(2, '0');
+                return { hex: `#${toHex(r)}${toHex(g)}${toHex(b)}`, opacity: a };
+            }
+            return null;
+        }
+
+        function formatBgCss(bgObj) {
+            if (!bgObj || !bgObj.url.trim()) return '';
+            let val = bgObj.url.trim();
+            if (!val.startsWith('url(') && !val.startsWith('linear-gradient(') && !val.startsWith('radial-gradient(')) {
+                val = `url("${val}")`;
+            }
+            return `\n    background-image: ${val} !important;\n    background-size: ${bgObj.size} !important;\n    background-position: ${bgObj.position} !important;\n    background-repeat: ${bgObj.repeat} !important;`;
+        }
+
+        // Background Color DOM Elements
+        const topColorInput = document.getElementById('topColor');
+        const topColorHexInput = document.getElementById('topColorHex');
+        const bottomColorInput = document.getElementById('bottomColor');
+        const bottomColorHexInput = document.getElementById('bottomColorHex');
+        const unselectedColorInput = document.getElementById('unselectedColor');
+        const unselectedColorHexInput = document.getElementById('unselectedColorHex');
+        const borderColorInput = document.getElementById('borderColor');
+        const borderColorHexInput = document.getElementById('borderColorHex');
+        const borderOpacityInput = document.getElementById('borderOpacity');
+        const borderOpacityVal = document.getElementById('borderOpacityVal');
+
+        // Text & UI Element Color DOM Elements
+        const activeTextColorInput = document.getElementById('activeTextColor');
+        const activeTextColorHexInput = document.getElementById('activeTextColorHex');
+        const unselectedTextColorInput = document.getElementById('unselectedTextColor');
+        const unselectedTextColorHexInput = document.getElementById('unselectedTextColorHex');
+        const urlbarTextColorInput = document.getElementById('urlbarTextColor');
+        const urlbarTextColorHexInput = document.getElementById('urlbarTextColorHex');
+        const bookmarksTextColorInput = document.getElementById('bookmarksTextColor');
+        const bookmarksTextColorHexInput = document.getElementById('bookmarksTextColorHex');
+        const iconColorInput = document.getElementById('iconColor');
+        const iconColorHexInput = document.getElementById('iconColorHex');
+        const autoContrastTextBtn = document.getElementById('autoContrastTextBtn');
+
+        // Background Elements
+        const bgTargetSelect = document.getElementById('bgTargetSelect');
+        const bgUrlInput = document.getElementById('bgUrlInput');
+        const bgSizeSelect = document.getElementById('bgSizeSelect');
+        const bgPosSelect = document.getElementById('bgPosSelect');
+        const bgRepeatSelect = document.getElementById('bgRepeatSelect');
+        const clearBgBtn = document.getElementById('clearBgBtn');
+
+        const autoDarkenBtn = document.getElementById('autoDarkenBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const copyCssBtn = document.getElementById('copyCssBtn');
+        const downloadCssBtn = document.getElementById('downloadCssBtn');
+
+        // Visualizer Elements
+        const previewTopBar = document.getElementById('previewTopBar');
+        const previewNavBar = document.getElementById('previewNavBar');
+        const previewActiveTab = document.getElementById('previewActiveTab');
+        const previewUnselectedTab1 = document.getElementById('previewUnselectedTab1');
+        const previewUnselectedTab2 = document.getElementById('previewUnselectedTab2');
+        const previewActiveTabText = document.getElementById('previewActiveTabText');
+        const previewUrlBarText = document.getElementById('previewUrlBarText');
+        const previewCloseBtn1 = document.getElementById('previewCloseBtn1');
+        const previewCloseBtn2 = document.getElementById('previewCloseBtn2');
+        const previewCloseBtn3 = document.getElementById('previewCloseBtn3');
+        const previewNewTabIcon = document.getElementById('previewNewTabIcon');
+        
+        const cssCodeInput = document.getElementById('cssCodeInput');
+        const presetsContainer = document.getElementById('presetsContainer');
+
+        function renderPresets() {
+            presetsContainer.innerHTML = '';
+            presets.forEach((preset) => {
+                const btn = document.createElement('button');
+                btn.className = "flex flex-col items-start p-2 rounded-lg bg-slate-950 border border-slate-800 hover:border-sky-500/50 transition text-left group";
+                btn.innerHTML = `
+                    <div class="flex items-center space-x-1 mb-1.5 w-full">
+                        <span class="w-2.5 h-2.5 rounded-full border border-slate-700" style="background-color: ${preset.top}"></span>
+                        <span class="w-2.5 h-2.5 rounded-full border border-slate-700" style="background-color: ${preset.bottom}"></span>
+                        <span class="w-2.5 h-2.5 rounded-full border border-slate-700" style="background-color: ${preset.unselected}"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-300 group-hover:text-sky-300 truncate w-full">${preset.name}</span>
+                `;
+                btn.onclick = () => applyPreset(preset);
+                presetsContainer.appendChild(btn);
+            });
+        }
+
+        function applyPreset(preset) {
+            state.topColor = preset.top;
+            state.bottomColor = preset.bottom;
+            state.unselectedColor = preset.unselected;
+            state.borderColor = preset.border;
+            state.borderOpacity = preset.opacity;
+            
+            state.activeTextColor = preset.activeText;
+            state.unselectedTextColor = preset.unselectedText;
+            state.urlbarTextColor = preset.urlbarText;
+            state.bookmarksTextColor = preset.bookmarksText;
+            state.iconColor = preset.icon;
+
+            syncInputsFromState();
+            updateAll();
+            showToast(`Applied ${preset.name} palette`);
+        }
+
+        function syncInputsFromState() {
+            topColorInput.value = state.topColor;
+            topColorHexInput.value = state.topColor.replace('#', '');
+            bottomColorInput.value = state.bottomColor;
+            bottomColorHexInput.value = state.bottomColor.replace('#', '');
+            unselectedColorInput.value = state.unselectedColor;
+            unselectedColorHexInput.value = state.unselectedColor.replace('#', '');
+            borderColorInput.value = state.borderColor;
+            borderColorHexInput.value = state.borderColor.replace('#', '');
+            borderOpacityInput.value = state.borderOpacity;
+            borderOpacityVal.textContent = state.borderOpacity;
+
+            activeTextColorInput.value = state.activeTextColor;
+            activeTextColorHexInput.value = state.activeTextColor.replace('#', '');
+            unselectedTextColorInput.value = state.unselectedTextColor;
+            unselectedTextColorHexInput.value = state.unselectedTextColor.replace('#', '');
+            urlbarTextColorInput.value = state.urlbarTextColor;
+            urlbarTextColorHexInput.value = state.urlbarTextColor.replace('#', '');
+            bookmarksTextColorInput.value = state.bookmarksTextColor;
+            bookmarksTextColorHexInput.value = state.bookmarksTextColor.replace('#', '');
+            iconColorInput.value = state.iconColor;
+            iconColorHexInput.value = state.iconColor.replace('#', '');
+
+            syncBgForm();
+        }
+
+        function syncBgForm() {
+            const currentTarget = bgTargetSelect.value;
+            const bgData = state.bgImages[currentTarget];
+            bgUrlInput.value = bgData.url;
+            bgSizeSelect.value = bgData.size;
+            bgPosSelect.value = bgData.position;
+            bgRepeatSelect.value = bgData.repeat;
+
+            if (bgData.url.trim()) {
+                clearBgBtn.classList.remove('hidden');
+            } else {
+                clearBgBtn.classList.add('hidden');
+            }
+        }
+
+        function generateCssText() {
+            const rgbaBorder = hexToRgba(state.borderColor, state.borderOpacity);
+            
+            const topBgCss = formatBgCss(state.bgImages.top) || '\n    background-image: none !important;';
+            const bottomBgCss = formatBgCss(state.bgImages.bottom);
+            const unselectedBgCss = formatBgCss(state.bgImages.unselected);
+            const activeBgCss = formatBgCss(state.bgImages.active);
+
+            return `/* =========================================================
+   1. DUAL-COLOR TOOLBAR & TABS SETUP
+   ========================================================= */
+
+/* Top half background (Titlebar area & Tab strip background behind tabs) */
+:root,
+#navigator-toolbox,
+#TabsToolbar {
+    background-color: ${state.topColor} !important; /* Top Color */${topBgCss}
+}
+
+/* Bottom half background (Navigation Bar & Bookmarks Bar) */
+#nav-bar,
+#PersonalToolbar {
+    background-color: ${state.bottomColor} !important; /* Bottom Color */${bottomBgCss}
+}
+
+/* Default / Unselected tabs */
+.tab-background {
+    background-color: ${state.unselectedColor} !important; /* Unselected Color */${unselectedBgCss}
+}
+
+/* Active tab ONLY (Matches bottom color) */
+.tabbrowser-tab[selected] .tab-background,
+.tabbrowser-tab[visuallyselected="true"] .tab-background {
+    background-color: ${state.bottomColor} !important; /* Bottom Color */${activeBgCss}
+}
+
+
+/* =========================================================
+   2. TEXT & ELEMENT COLOR STYLES
+   ========================================================= */
+
+/* Active Tab Label Text */
+.tabbrowser-tab[selected] .tab-label,
+.tabbrowser-tab[selected] .tab-text,
+.tabbrowser-tab[visuallyselected="true"] .tab-label {
+    color: ${state.activeTextColor} !important;
+}
+
+/* Unselected Tab Label Text */
+.tabbrowser-tab:not([selected]) .tab-label,
+.tabbrowser-tab:not([selected]) .tab-text {
+    color: ${state.unselectedTextColor} !important;
+}
+
+/* Address / URL Bar Input Text */
+#urlbar-input,
+.urlbar-input-box,
+#urlbar-scheme {
+    color: ${state.urlbarTextColor} !important;
+}
+
+/* Bookmarks Toolbar Text */
+#PersonalToolbar .bookmark-item,
+#PersonalToolbar toolbarbutton {
+    color: ${state.bookmarksTextColor} !important;
+}
+
+/* Icons, Buttons & Tab Close Buttons */
+.tab-close-button,
+#nav-bar .toolbarbutton-icon,
+#TabsToolbar .toolbarbutton-icon,
+.toolbarbutton-icon {
+    fill: ${state.iconColor} !important;
+    color: ${state.iconColor} !important;
+}
+
+
+/* =========================================================
+   3. CUSTOM SHAPE & GAPPED TABS
+   ========================================================= */
+
+/* Main element rounding */
+#urlbar-background, 
+#searchbar, 
+.panel-subview-body {
+    border-radius: 3px !important;
+}
+
+/* Tab shape & spacing */
+.tab-background {
+    margin-block: 4px 4px !important;    
+    margin-inline: 3px !important;            /* Gap showing top background */
+    border-radius: 7px 7px 7px 7px !important;
+    box-shadow: none !important;        
+    border: none !important;                  
+}
+
+.tabbrowser-tab {
+    padding-inline: 0px !important;
+}
+
+/* Active tab border */
+.tabbrowser-tab[selected] .tab-background,
+.tabbrowser-tab[visuallyselected="true"] .tab-background {
+    border: 1px solid ${rgbaBorder} !important; 
+    box-shadow: none !important; 
+}
+
+/* Root variables */
+:root {
+    --tab-min-height: 36px !important;
+    --chrome-block-radius: 7px !important;
+    --urlbar-border-radius: 7px !important;
+    --toolbar-bgimage: none !important;
+    --toolbar-bgcolor: ${state.bottomColor} !important;
+}`;
+        }
+
+        // IMPROVED PARSER: Robust parsing supporting broader CSS rules and color syntax
+        function parseCssAndUpdateState(cssText) {
+            let updatedAny = false;
+
+            // Helper parser for a given regex targeting a color rule
+            function matchAndSetColor(regex, stateProp) {
+                const match = cssText.match(regex);
+                if (match && match[1]) {
+                    const parsedHex = parseCssColorToHex(match[1]);
+                    if (parsedHex) {
+                        state[stateProp] = parsedHex;
+                        updatedAny = true;
+                    }
+                }
+            }
+
+            // 1. Top color
+            matchAndSetColor(/(?:#navigator-toolbox|#TabsToolbar)[^{]*\{[^}]*background-color:\s*([^;!}\n]+)/i, 'topColor');
+
+            // 2. Bottom color
+            matchAndSetColor(/(?:#nav-bar|#PersonalToolbar)[^{]*\{[^}]*background-color:\s*([^;!}\n]+)/i, 'bottomColor');
+            if (!updatedAny) {
+                matchAndSetColor(/--toolbar-bgcolor:\s*([^;!}\n]+)/i, 'bottomColor');
+            }
+
+            // 3. Unselected tab background-color
+            matchAndSetColor(/\.tab-background[^{]*\{[^}]*background-color:\s*([^;!}\n]+)/i, 'unselectedColor');
+
+            // 4. Active Tab Text Color
+            matchAndSetColor(/(?:\.tabbrowser-tab\[selected\]|\.tabbrowser-tab\[visuallyselected="true"\])[^{]*\{[^}]*color:\s*([^;!}\n]+)/i, 'activeTextColor');
+
+            // 5. Unselected Tab Text Color
+            matchAndSetColor(/\.tabbrowser-tab:not\(\[selected\]\)[^{]*\{[^}]*color:\s*([^;!}\n]+)/i, 'unselectedTextColor');
+
+            // 6. Address Bar Text Color
+            matchAndSetColor(/(?:#urlbar-input|\.urlbar-input-box|#urlbar-scheme)[^{]*\{[^}]*color:\s*([^;!}\n]+)/i, 'urlbarTextColor');
+
+            // 7. Bookmarks Text Color
+            matchAndSetColor(/#PersonalToolbar[^{]*\{[^}]*color:\s*([^;!}\n]+)/i, 'bookmarksTextColor');
+
+            // 8. Icon Color
+            matchAndSetColor(/(?:\.tab-close-button|toolbarbutton|\.toolbarbutton-icon)[^{]*\{[^}]*(?:fill|color):\s*([^;!}\n]+)/i, 'iconColor');
+
+            // 9. Border color and opacity on active tab
+            const borderMatch = cssText.match(/border:\s*1px\s+solid\s+([^;!}\n]+)/i);
+            if (borderMatch) {
+                const bVal = borderMatch[1].trim();
+                if (bVal.startsWith('rgb')) {
+                    const parsed = parseRgbaToHexAndOpacity(bVal);
+                    if (parsed) {
+                        state.borderColor = parsed.hex;
+                        state.borderOpacity = parsed.opacity;
+                        updatedAny = true;
+                    }
+                } else {
+                    const parsedHex = parseCssColorToHex(bVal);
+                    if (parsedHex) {
+                        state.borderColor = parsedHex;
+                        state.borderOpacity = 1;
+                        updatedAny = true;
+                    }
+                }
+            }
+
+            // 10. Background images
+            function extractBg(selectorRegex) {
+                const blockMatch = cssText.match(selectorRegex);
+                if (blockMatch) {
+                    const blockContent = blockMatch[1];
+                    const urlM = blockContent.match(/background-image:\s*([^;!]+)/i);
+                    const sizeM = blockContent.match(/background-size:\s*([^;!]+)/i);
+                    const posM = blockContent.match(/background-position:\s*([^;!]+)/i);
+                    const repM = blockContent.match(/background-repeat:\s*([^;!]+)/i);
+
+                    let urlVal = urlM ? urlM[1].trim() : '';
+                    if (urlVal.toLowerCase() === 'none') urlVal = '';
+
+                    return {
+                        url: urlVal,
+                        size: sizeM ? sizeM[1].trim() : 'cover',
+                        position: posM ? posM[1].trim() : 'center',
+                        repeat: repM ? repM[1].trim() : 'no-repeat'
+                    };
+                }
+                return null;
+            }
+
+            const topBg = extractBg(/(?:#navigator-toolbox|#TabsToolbar)[^{]*\{([^}]+)\}/i);
+            if (topBg) state.bgImages.top = topBg;
+
+            const bottomBg = extractBg(/(?:#nav-bar|#PersonalToolbar)[^{]*\{([^}]+)\}/i);
+            if (bottomBg) state.bgImages.bottom = bottomBg;
+
+            const unselectedBg = extractBg(/\.tab-background[^{]*\{([^}]+)\}/i);
+            if (unselectedBg) state.bgImages.unselected = unselectedBg;
+
+            const activeBg = extractBg(/\.tabbrowser-tab\[selected\][^{]*\{([^}]+)\}/i);
+            if (activeBg) state.bgImages.active = activeBg;
+
+            if (updatedAny) {
+                syncInputsFromState();
+            }
+        }
+
+        function applyBgToElement(el, bgObj, fallbackBgColor) {
+            el.style.backgroundColor = fallbackBgColor;
+            if (bgObj && bgObj.url.trim()) {
+                let urlVal = bgObj.url.trim();
+                if (!urlVal.startsWith('url(') && !urlVal.startsWith('linear-gradient(') && !urlVal.startsWith('radial-gradient(')) {
+                    urlVal = `url("${urlVal}")`;
+                }
+                el.style.backgroundImage = urlVal;
+                el.style.backgroundSize = bgObj.size;
+                el.style.backgroundPosition = bgObj.position;
+                el.style.backgroundRepeat = bgObj.repeat;
+            } else {
+                el.style.backgroundImage = 'none';
+            }
+        }
+
+        function updateAll() {
+            const rgbaBorder = hexToRgba(state.borderColor, state.borderOpacity);
+
+            // Update background elements
+            applyBgToElement(previewTopBar, state.bgImages.top, state.topColor);
+            applyBgToElement(previewNavBar, state.bgImages.bottom, state.bottomColor);
+
+            applyBgToElement(previewUnselectedTab1, state.bgImages.unselected, state.unselectedColor);
+            applyBgToElement(previewUnselectedTab2, state.bgImages.unselected, state.unselectedColor);
+
+            applyBgToElement(previewActiveTab, state.bgImages.active, state.bottomColor);
+            previewActiveTab.style.borderColor = rgbaBorder;
+
+            // Update Text & Icon Colors in Visualizer
+            previewActiveTabText.style.color = state.activeTextColor;
+            document.querySelectorAll('.previewUnselectedTabText').forEach(el => {
+                el.style.color = state.unselectedTextColor;
+            });
+
+            previewUrlBarText.style.color = state.urlbarTextColor;
+
+            document.querySelectorAll('.previewBookmarkText').forEach(el => {
+                el.style.color = state.bookmarksTextColor;
+            });
+
+            previewCloseBtn1.style.color = state.iconColor;
+            previewCloseBtn2.style.color = state.iconColor;
+            previewCloseBtn3.style.color = state.iconColor;
+            previewNewTabIcon.style.color = state.iconColor;
+            
+            document.querySelectorAll('.previewNavIcon').forEach(el => {
+                el.style.color = state.iconColor;
+            });
+
+            // Only update textarea if changes came from UI controls, not textarea itself
+            if (!isUpdatingFromTextarea) {
+                cssCodeInput.value = generateCssText();
+            }
+        }
+
+        // Color Control Event Binders
+        function bindColorPair(picker, hexInput, stateKey) {
+            picker.addEventListener('input', (e) => {
+                state[stateKey] = e.target.value;
+                hexInput.value = e.target.value.replace('#', '');
+                isUpdatingFromTextarea = false;
+                updateAll();
+            });
+
+            hexInput.addEventListener('input', (e) => {
+                let val = e.target.value.trim().replace('#', '');
+                if (val.length === 6 && /^[0-9A-Fa-f]{6}$/.test(val)) {
+                    state[stateKey] = '#' + val;
+                    picker.value = '#' + val;
+                    isUpdatingFromTextarea = false;
+                    updateAll();
+                }
+            });
+        }
+
+        bindColorPair(topColorInput, topColorHexInput, 'topColor');
+        bindColorPair(bottomColorInput, bottomColorHexInput, 'bottomColor');
+        bindColorPair(unselectedColorInput, unselectedColorHexInput, 'unselectedColor');
+        bindColorPair(borderColorInput, borderColorHexInput, 'borderColor');
+
+        // Bind Text & Element Color Controls
+        bindColorPair(activeTextColorInput, activeTextColorHexInput, 'activeTextColor');
+        bindColorPair(unselectedTextColorInput, unselectedTextColorHexInput, 'unselectedTextColor');
+        bindColorPair(urlbarTextColorInput, urlbarTextColorHexInput, 'urlbarTextColor');
+        bindColorPair(bookmarksTextColorInput, bookmarksTextColorHexInput, 'bookmarksTextColor');
+        bindColorPair(iconColorInput, iconColorHexInput, 'iconColor');
+
+        borderOpacityInput.addEventListener('input', (e) => {
+            state.borderOpacity = parseFloat(e.target.value);
+            borderOpacityVal.textContent = state.borderOpacity;
+            isUpdatingFromTextarea = false;
+            updateAll();
+        });
+
+        // Background Image Event Listeners
+        bgTargetSelect.addEventListener('change', () => {
+            syncBgForm();
+        });
+
+        function updateCurrentBgState() {
+            const target = bgTargetSelect.value;
+            state.bgImages[target] = {
+                url: bgUrlInput.value,
+                size: bgSizeSelect.value,
+                position: bgPosSelect.value,
+                repeat: bgRepeatSelect.value
+            };
+            if (bgUrlInput.value.trim()) {
+                clearBgBtn.classList.remove('hidden');
+            } else {
+                clearBgBtn.classList.add('hidden');
+            }
+            isUpdatingFromTextarea = false;
+            updateAll();
+        }
+
+        bgUrlInput.addEventListener('input', updateCurrentBgState);
+        bgSizeSelect.addEventListener('change', updateCurrentBgState);
+        bgPosSelect.addEventListener('change', updateCurrentBgState);
+        bgRepeatSelect.addEventListener('change', updateCurrentBgState);
+
+        clearBgBtn.addEventListener('click', () => {
+            bgUrlInput.value = '';
+            updateCurrentBgState();
+            showToast('Background image cleared');
+        });
+
+        // Sample Quick Fillers
+        document.querySelectorAll('.sampleBgBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const sampleVal = btn.getAttribute('data-bg');
+                bgUrlInput.value = sampleVal;
+                updateCurrentBgState();
+                showToast('Sample background applied!');
+            });
+        });
+
+        autoDarkenBtn.addEventListener('click', () => {
+            const calculated = darkenHex(state.topColor, 35);
+            state.unselectedColor = calculated;
+            unselectedColorInput.value = calculated;
+            unselectedColorHexInput.value = calculated.replace('#', '');
+            isUpdatingFromTextarea = false;
+            updateAll();
+            showToast('Auto-calculated unselected tab color');
+        });
+
+        // Auto-calculate high contrast text colors based on background colors
+        autoContrastTextBtn.addEventListener('click', () => {
+            state.activeTextColor = getContravariatingTextColor(state.bottomColor);
+            state.unselectedTextColor = getContravariatingTextColor(state.unselectedColor);
+            state.urlbarTextColor = getContravariatingTextColor(state.bottomColor);
+            state.bookmarksTextColor = getContravariatingTextColor(state.bottomColor);
+            state.iconColor = getContravariatingTextColor(state.topColor);
+
+            syncInputsFromState();
+            isUpdatingFromTextarea = false;
+            updateAll();
+            showToast('Auto-adjusted text colors for readability!');
+        });
+
+        resetBtn.addEventListener('click', () => {
+            state.bgImages = {
+                top: { url: '', size: 'cover', position: 'center', repeat: 'no-repeat' },
+                bottom: { url: '', size: 'cover', position: 'center', repeat: 'no-repeat' },
+                unselected: { url: '', size: 'cover', position: 'center', repeat: 'no-repeat' },
+                active: { url: '', size: 'cover', position: 'center', repeat: 'no-repeat' }
+            };
+            isUpdatingFromTextarea = false;
+            applyPreset(presets[0]);
+        });
+
+        // Direct Textarea Editing Handler
+        cssCodeInput.addEventListener('input', (e) => {
+            isUpdatingFromTextarea = true;
+            parseCssAndUpdateState(e.target.value);
+            updateAll();
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 2500);
+        }
+
+        copyCssBtn.addEventListener('click', () => {
+            const textToCopy = cssCodeInput.value;
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast('CSS copied to clipboard!');
+            } catch (err) {
+                console.error('Copy failed', err);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        });
+
+        downloadCssBtn.addEventListener('click', () => {
+            const text = cssCodeInput.value;
+            const blob = new Blob([text], { type: 'text/css' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'userChrome.css';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded userChrome.css!');
+        });
+
+        // Initialize application on window load
+        window.onload = function() {
+            renderPresets();
+            syncInputsFromState();
+            isUpdatingFromTextarea = false;
+            updateAll();
+        };
+    </script>
+</body>
+</html>
